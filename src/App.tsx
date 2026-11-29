@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Stage } from './components/Stage';
 import { toast, Toaster } from './components/Toaster';
 import { formatBytes } from './lib/format';
 import { detectFormat, FORMAT_LABEL, isCompanion, pickMainFile, type ModelFormat } from './lib/formats';
@@ -162,11 +163,7 @@ export default function App() {
               </div>
             </div>
           )}
-          {model && (
-            <div className="empty">
-              <p className="muted">El visor 3D está en construcción.</p>
-            </div>
-          )}
+          {model && <Stage model={model} onLoaded={() => {}} />}
         </main>
       </div>
 
