@@ -91,6 +91,20 @@ export default function App() {
     };
   });
 
+  const [demoBusy, setDemoBusy] = useState(false);
+  const openDemo = async () => {
+    setDemoBusy(true);
+    try {
+      // El generador del ejemplo se carga solo si alguien lo pide.
+      const { makeDemoFile } = await import('./demo/makeDemo');
+      await openFiles([await makeDemoFile()]);
+    } catch {
+      toast('No se pudo generar el modelo de ejemplo.');
+    } finally {
+      setDemoBusy(false);
+    }
+  };
+
   const toggleTheme = () => {
     const dark = theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
     setTheme(dark ? 'light' : 'dark');
@@ -151,6 +165,9 @@ export default function App() {
                 <div className="btn-row">
                   <button className="btn btn-primary btn-lg" onClick={() => inputRef.current?.click()}>
                     Abrir un modelo
+                  </button>
+                  <button className="btn btn-lg" onClick={openDemo} disabled={demoBusy}>
+                    {demoBusy ? 'Generando el ejemplo…' : 'Probar con un ejemplo'}
                   </button>
                 </div>
                 <div className="formats" aria-label="Formatos admitidos">
