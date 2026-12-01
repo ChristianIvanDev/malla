@@ -29,7 +29,7 @@ export function Stage({ model, onLoaded }: Props) {
   useEffect(() => {
     let alive = true;
     setStatus('loading');
-    loadModel(model)
+    loadModel(model, viewerRef.current?.renderer)
       .then((loaded) => {
         if (!alive || !viewerRef.current) return;
         viewerRef.current.setModel(loaded.scene);

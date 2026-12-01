@@ -6,7 +6,9 @@
   "type": "module",
   "description": "Inspector de modelos 3D en el navegador: estadísticas, texturas, UVs, animaciones y un informe de optimización.",
   "scripts": {
+    "predev": "node scripts/copy-decoders.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/copy-decoders.mjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",

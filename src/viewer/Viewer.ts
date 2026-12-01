@@ -114,7 +114,7 @@ export class Viewer {
     const radius = Math.max(size.length() / 2, 1e-4);
     const fov = THREE.MathUtils.degToRad(this.camera.fov);
     // Distancia para que la esfera que envuelve al modelo quepa en la vista, con un poco de aire.
-    const distance = (radius / Math.tan(fov / 2)) * 0.95;
+    const distance = (radius / Math.tan(fov / 2)) * 1.05;
 
     const dir = new THREE.Vector3(0.7, 0.45, 1).normalize();
     this.camera.position.copy(center).addScaledVector(dir, distance);
