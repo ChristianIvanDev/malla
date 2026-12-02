@@ -1,7 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Stage } from './components/Stage';
 import { toast, Toaster } from './components/Toaster';
+import { Sidebar } from './components/Sidebar';
+import { Summary } from './components/Summary';
+import { analyzeScene, type SceneStats } from './lib/analyze';
 import { formatBytes } from './lib/format';
+import type { LoadedModel } from './viewer/loadModel';
+import type { Viewer } from './viewer/Viewer';
 import { detectFormat, FORMAT_LABEL, isCompanion, pickMainFile, type ModelFormat } from './lib/formats';
 
 export interface ModelFiles {
@@ -20,8 +25,15 @@ function readTheme(): 'light' | 'dark' | null {
   }
 }
 
+export interface Session {
+  loaded: LoadedModel;
+  viewer: Viewer;
+  stats: SceneStats;
+}
+
 export default function App() {
   const [model, setModel] = useState<ModelFiles | null>(null);
+  const [session, setSession] = useState<Session | null>(null);
   const [dragging, setDragging] = useState(false);
   const [theme, setTheme] = useState(readTheme);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -55,6 +67,7 @@ export default function App() {
     }
     const ignored = checked.filter((f) => !f.format && !isCompanion(f.name));
     if (ignored.length) toast(`Se ignoraron: ${ignored.map((f) => f.name).join(', ')}`);
+    setSession(null);
     setModel({ main: main.file, format: main.format!, all: new Map(files.map((f) => [f.name, f])) });
   };
 
@@ -151,7 +164,7 @@ export default function App() {
         }}
       />
 
-      <div className="workspace">
+      <div className="workspace" data-panel={!!session}>
         <main className="stage">
           {!model && (
             <div className="empty">
@@ -180,8 +193,19 @@ export default function App() {
               </div>
             </div>
           )}
-          {model && <Stage model={model} onLoaded={() => {}} />}
+          {model && <Stage model={model} onLoaded={(loaded, viewer) => setSession({ loaded, viewer, stats: analyzeScene(loaded.scene) })} />}
         </main>
+        {session && model && (
+          <Sidebar
+            tabs={[
+              {
+                id: 'resumen',
+                label: 'Resumen',
+                content: <Summary stats={session.stats} animations={session.loaded.animations} fileSize={model.main.size} />,
+              },
+            ]}
+          />
+        )}
       </div>
 
       {dragging && <div className="drop-overlay">Suelta el modelo y sus texturas</div>}
