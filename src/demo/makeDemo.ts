@@ -12,7 +12,7 @@ import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
  */
 export async function makeDemoFile(): Promise<File> {
   const scene = new THREE.Scene();
-  scene.name = 'Faro';
+  scene.name = 'Ejemplo';
 
   const stripes = canvasTexture(4096, 1024, (g, w, h) => {
     for (let i = 0; i < 8; i++) {

@@ -54,7 +54,47 @@ export class Viewer {
     this.resize.observe(container);
     this.fit();
 
+    this.selectionBox.visible = false;
+    this.scene.add(this.selectionBox);
+
+    // Un clic sin arrastrar elige la pieza que está bajo el cursor.
+    const el = this.renderer.domElement;
+    el.addEventListener('pointerdown', (e) => (this.downAt = { x: e.clientX, y: e.clientY }));
+    el.addEventListener('pointerup', (e) => {
+      if (!this.downAt || Math.hypot(e.clientX - this.downAt.x, e.clientY - this.downAt.y) > 4) return;
+      this.onPick?.(this.pick(e.clientX, e.clientY));
+    });
+
     this.renderer.setAnimationLoop(() => this.loop());
+  }
+
+  /** Se llama al hacer clic sobre el modelo (o en el vacío, con null). */
+  onPick: ((object: THREE.Object3D | null) => void) | null = null;
+  private downAt: { x: number; y: number } | null = null;
+  private readonly raycaster = new THREE.Raycaster();
+  private readonly selectionBox = new THREE.Box3Helper(new THREE.Box3(), 0x8b8bff);
+  private selected: THREE.Object3D | null = null;
+
+  pick(clientX: number, clientY: number): THREE.Object3D | null {
+    if (!this.model) return null;
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    const ndc = new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
+    this.raycaster.setFromCamera(ndc, this.camera);
+    const hit = this.raycaster.intersectObject(this.model, true).find((h) => isVisible(h.object));
+    return hit?.object ?? null;
+  }
+
+  /** Resalta un objeto con su caja envolvente. */
+  select(object: THREE.Object3D | null) {
+    this.selected = object;
+    this.updateSelection();
+  }
+
+  updateSelection() {
+    const box = this.selectionBox.box;
+    if (this.selected) box.setFromObject(this.selected, true);
+    this.selectionBox.visible = !!this.selected && !box.isEmpty();
+    this.invalidate();
   }
 
   /** Pide un nuevo fotograma. */
@@ -97,6 +137,7 @@ export class Viewer {
       disposeObject(this.model);
     }
     this.model = object;
+    this.select(null);
     if (object) {
       this.root.add(object);
       this.frame();
@@ -166,4 +207,10 @@ export function disposeObject(object: THREE.Object3D) {
       m.dispose();
     }
   });
+}
+
+/** Un objeto se ve solo si él y todos sus padres están visibles. */
+export function isVisible(object: THREE.Object3D): boolean {
+  for (let o: THREE.Object3D | null = object; o; o = o.parent) if (!o.visible) return false;
+  return true;
 }
