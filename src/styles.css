@@ -796,3 +796,34 @@ kbd {
     opacity: 1;
   }
 }
+
+.modes {
+  display: flex;
+  gap: 2px;
+}
+
+.tool-btn[aria-checked='true'] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.toolbar-sep {
+  width: 1px;
+  margin: 6px 4px;
+  background: var(--line-strong);
+}
+
+@media (max-width: 860px) {
+  .stage-toolbar {
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    overflow-x: auto;
+    transform: none;
+    scrollbar-width: none;
+  }
+
+  .stage-toolbar kbd {
+    display: none;
+  }
+}

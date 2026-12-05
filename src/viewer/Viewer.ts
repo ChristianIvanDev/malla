@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { ViewModeController, type ViewMode } from './viewModes';
 
 /**
  * Escena 3D imperativa: React solo le dice qué mostrar. Separarla de React evita volver a
@@ -16,6 +17,7 @@ export class Viewer {
   readonly controls: OrbitControls;
   readonly grid: THREE.GridHelper;
   model: THREE.Object3D | null = null;
+  readonly views = new ViewModeController();
 
   private readonly root = new THREE.Group();
   private readonly resize: ResizeObserver;
@@ -133,6 +135,7 @@ export class Viewer {
 
   setModel(object: THREE.Object3D | null) {
     if (this.model) {
+      this.views.restore(this.model);
       this.root.remove(this.model);
       disposeObject(this.model);
     }
@@ -174,6 +177,11 @@ export class Viewer {
     this.invalidate();
   }
 
+  setViewMode(mode: ViewMode) {
+    if (this.model) this.views.apply(this.model, mode);
+    this.invalidate();
+  }
+
   setGridVisible(visible: boolean) {
     this.grid.visible = visible;
     this.invalidate();
@@ -190,6 +198,7 @@ export class Viewer {
     this.resize.disconnect();
     this.controls.dispose();
     this.setModel(null);
+    this.views.dispose();
     this.scene.environment?.dispose();
     this.renderer.dispose();
     this.renderer.domElement.remove();

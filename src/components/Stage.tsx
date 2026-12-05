@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ModelFiles } from '../App';
 import { loadModel, type LoadedModel } from '../viewer/loadModel';
 import { Viewer } from '../viewer/Viewer';
+import { VIEW_MODES, type ViewMode } from '../viewer/viewModes';
 import { toast } from './Toaster';
 
 interface Props {
@@ -16,6 +17,7 @@ export function Stage({ model, onLoaded }: Props) {
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [error, setError] = useState('');
   const [grid, setGrid] = useState(true);
+  const [mode, setMode] = useState<ViewMode>('normal');
 
   useEffect(() => {
     const viewer = new Viewer(ref.current!);
@@ -29,6 +31,7 @@ export function Stage({ model, onLoaded }: Props) {
   useEffect(() => {
     let alive = true;
     setStatus('loading');
+    setMode('normal');
     loadModel(model, viewerRef.current?.renderer)
       .then((loaded) => {
         if (!alive || !viewerRef.current) return;
@@ -50,15 +53,18 @@ export function Stage({ model, onLoaded }: Props) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement).closest('input, select, textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
+      if ((e.target instanceof Element && e.target.closest('input, select, textarea')) || e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === 'f') viewerRef.current?.frame();
       if (e.key === 'g') setGrid((g) => !g);
+      const n = Number(e.key);
+      if (n >= 1 && n <= VIEW_MODES.length) setMode(VIEW_MODES[n - 1].id);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
   useEffect(() => viewerRef.current?.setGridVisible(grid), [grid]);
+  useEffect(() => viewerRef.current?.setViewMode(mode), [mode]);
 
   return (
     <div className="viewport">
@@ -77,6 +83,14 @@ export function Stage({ model, onLoaded }: Props) {
       )}
       {status === 'ready' && (
         <div className="stage-toolbar" role="toolbar" aria-label="Vista">
+          <div className="modes" role="radiogroup" aria-label="Modo de vista">
+            {VIEW_MODES.map((m, i) => (
+              <button key={m.id} className="tool-btn" role="radio" aria-checked={mode === m.id} onClick={() => setMode(m.id)} title={`${m.hint} (${i + 1})`}>
+                {m.label}
+              </button>
+            ))}
+          </div>
+          <span className="toolbar-sep" aria-hidden />
           <button className="tool-btn" onClick={() => viewerRef.current?.frame()} title="Encuadrar (F)">
             Encuadrar <kbd>F</kbd>
           </button>
