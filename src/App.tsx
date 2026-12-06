@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { Stage } from './components/Stage';
 import { toast, Toaster } from './components/Toaster';
 import { Sidebar } from './components/Sidebar';
+import { Animations } from './components/Animations';
 import { SceneTree } from './components/SceneTree';
 import { Summary } from './components/Summary';
 import { analyzeScene, type SceneStats } from './lib/analyze';
 import { formatBytes } from './lib/format';
+import { AnimationPlayer } from './viewer/AnimationPlayer';
 import type { LoadedModel } from './viewer/loadModel';
 import type * as THREE from 'three';
 import type { Viewer } from './viewer/Viewer';
@@ -31,12 +33,23 @@ export interface Session {
   loaded: LoadedModel;
   viewer: Viewer;
   stats: SceneStats;
+  player: AnimationPlayer;
 }
 
 export default function App() {
   const [model, setModel] = useState<ModelFiles | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [selected, setSelected] = useState<THREE.Object3D | null>(null);
+
+  const openSession = (loaded: LoadedModel, viewer: Viewer) => {
+    const player = new AnimationPlayer(loaded.scene, loaded.animations, viewer);
+    // Si el modelo trae animaciones, la primera empieza sola: así se ve que el modelo está vivo.
+    if (loaded.animations.length) player.select(0);
+    setSession((prev) => {
+      prev?.player.dispose();
+      return { loaded, viewer, stats: analyzeScene(loaded.scene), player };
+    });
+  };
 
   // La selección vive aquí para que el visor y el árbol la compartan.
   useEffect(() => {
@@ -77,7 +90,10 @@ export default function App() {
     }
     const ignored = checked.filter((f) => !f.format && !isCompanion(f.name));
     if (ignored.length) toast(`Se ignoraron: ${ignored.map((f) => f.name).join(', ')}`);
-    setSession(null);
+    setSession((prev) => {
+      prev?.player.dispose();
+      return null;
+    });
     setSelected(null);
     setModel({ main: main.file, format: main.format!, all: new Map(files.map((f) => [f.name, f])) });
   };
@@ -204,7 +220,7 @@ export default function App() {
               </div>
             </div>
           )}
-          {model && <Stage model={model} onLoaded={(loaded, viewer) => setSession({ loaded, viewer, stats: analyzeScene(loaded.scene) })} />}
+          {model && <Stage model={model} onLoaded={openSession} />}
         </main>
         {session && model && (
           <Sidebar
@@ -219,6 +235,12 @@ export default function App() {
                 label: 'Escena',
                 badge: session.stats.nodes,
                 content: <SceneTree root={session.loaded.scene} viewer={session.viewer} selected={selected} onSelect={setSelected} />,
+              },
+              {
+                id: 'animaciones',
+                label: 'Animaciones',
+                badge: session.loaded.animations.length || undefined,
+                content: <Animations player={session.player} />,
               },
             ]}
           />
