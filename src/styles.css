@@ -931,3 +931,127 @@ kbd {
 .clip-meta {
   font-size: 12px;
 }
+
+/* ---------- Texturas ---------- */
+
+.tex-total {
+  margin: 0;
+  font-size: 15px;
+}
+
+.tex-total .mono {
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.tex-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tex {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tex:hover {
+  background: var(--surface-2);
+}
+
+.tex[aria-pressed='true'] {
+  border-color: var(--accent);
+}
+
+.tex-thumb {
+  flex: none;
+  border-radius: 6px;
+  background: repeating-conic-gradient(var(--surface-2) 0 25%, var(--surface) 0 50%) 0 0 / 10px 10px;
+  object-fit: contain;
+}
+
+.tex-none {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  font: 500 11px var(--mono);
+  color: var(--muted);
+}
+
+.tex-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+  font-size: 12px;
+}
+
+.tex-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.tex-mem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.tex-mem .bar-track {
+  flex: 1;
+  margin: 0;
+}
+
+.tex-warn {
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  align-self: flex-start;
+}
+
+.tex-preview {
+  position: relative;
+  margin: 14px 0 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+.tex-preview .tex-thumb {
+  display: block;
+  width: 100% !important;
+  height: auto !important;
+  max-height: 300px;
+}
+
+.tex-preview figcaption {
+  display: flex;
+  flex-direction: column;
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+.tex-preview .icon-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}

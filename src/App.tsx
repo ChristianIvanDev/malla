@@ -5,6 +5,7 @@ import { Sidebar } from './components/Sidebar';
 import { Animations } from './components/Animations';
 import { SceneTree } from './components/SceneTree';
 import { Summary } from './components/Summary';
+import { Textures } from './components/Textures';
 import { analyzeScene, type SceneStats } from './lib/analyze';
 import { formatBytes } from './lib/format';
 import { AnimationPlayer } from './viewer/AnimationPlayer';
@@ -235,6 +236,12 @@ export default function App() {
                 label: 'Escena',
                 badge: session.stats.nodes,
                 content: <SceneTree root={session.loaded.scene} viewer={session.viewer} selected={selected} onSelect={setSelected} />,
+              },
+              {
+                id: 'texturas',
+                label: 'Texturas',
+                badge: session.stats.textures.length || undefined,
+                content: <Textures stats={session.stats} />,
               },
               {
                 id: 'animaciones',
