@@ -5,9 +5,11 @@ import { Sidebar } from './components/Sidebar';
 import { Animations } from './components/Animations';
 import { SceneTree } from './components/SceneTree';
 import { Summary } from './components/Summary';
+import { ReportView } from './components/ReportView';
 import { Textures } from './components/Textures';
 import { analyzeScene, type SceneStats } from './lib/analyze';
 import { formatBytes } from './lib/format';
+import { buildReport, type Report } from './lib/report';
 import { AnimationPlayer } from './viewer/AnimationPlayer';
 import type { LoadedModel } from './viewer/loadModel';
 import type * as THREE from 'three';
@@ -34,6 +36,7 @@ export interface Session {
   loaded: LoadedModel;
   viewer: Viewer;
   stats: SceneStats;
+  report: Report;
   player: AnimationPlayer;
 }
 
@@ -48,7 +51,8 @@ export default function App() {
     if (loaded.animations.length) player.select(0);
     setSession((prev) => {
       prev?.player.dispose();
-      return { loaded, viewer, stats: analyzeScene(loaded.scene), player };
+      const stats = analyzeScene(loaded.scene);
+      return { loaded, viewer, stats, report: buildReport(stats), player };
     });
   };
 
@@ -226,6 +230,21 @@ export default function App() {
         {session && model && (
           <Sidebar
             tabs={[
+              {
+                id: 'informe',
+                label: 'Informe',
+                badge: session.report.score,
+                badgeTone: session.report.score >= 70 ? undefined : session.report.score >= 45 ? 'warn' : 'danger',
+                content: (
+                  <ReportView
+                    report={session.report}
+                    onSelect={(o) => {
+                      setSelected(o);
+                      session.viewer.frame(o);
+                    }}
+                  />
+                ),
+              },
               {
                 id: 'resumen',
                 label: 'Resumen',
