@@ -1165,3 +1165,31 @@ kbd {
   padding: 0 10px;
   font-size: 12px;
 }
+
+/* ---------- UVs ---------- */
+
+.uv-title {
+  margin-top: 16px !important;
+}
+
+.uv {
+  margin: 0;
+}
+
+.uv canvas {
+  display: block;
+  max-width: 100%;
+  height: auto !important;
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: repeating-conic-gradient(var(--surface-2) 0 25%, var(--surface) 0 50%) 0 0 / 14px 14px;
+}
+
+.uv figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 12px;
+}

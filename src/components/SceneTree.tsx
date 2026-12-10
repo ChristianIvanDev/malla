@@ -3,6 +3,7 @@ import type * as THREE from 'three';
 import { triangleCount } from '../lib/analyze';
 import { formatCount } from '../lib/format';
 import type { Viewer } from '../viewer/Viewer';
+import { UvView } from './UvView';
 
 interface Props {
   root: THREE.Object3D;
@@ -192,6 +193,12 @@ function Selection({ object }: { object: THREE.Object3D }) {
           </div>
         )}
       </dl>
+      {mesh.isMesh && (
+        <>
+          <h3 className="section-title uv-title">UVs</h3>
+          <UvView mesh={mesh} />
+        </>
+      )}
     </section>
   );
 }
