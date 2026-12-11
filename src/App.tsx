@@ -5,6 +5,7 @@ import { Sidebar } from './components/Sidebar';
 import { Animations } from './components/Animations';
 import { SceneTree } from './components/SceneTree';
 import { Summary } from './components/Summary';
+import { ExportPanel } from './components/ExportPanel';
 import { ReportView } from './components/ReportView';
 import { Textures } from './components/Textures';
 import { analyzeScene, type SceneStats } from './lib/analyze';
@@ -267,6 +268,11 @@ export default function App() {
                 label: 'Animaciones',
                 badge: session.loaded.animations.length || undefined,
                 content: <Animations player={session.player} />,
+              },
+              {
+                id: 'exportar',
+                label: 'Exportar',
+                content: <ExportPanel session={session} fileName={model.main.name} fileSize={model.main.size} onOpen={(f) => void openFiles([f])} />,
               },
             ]}
           />

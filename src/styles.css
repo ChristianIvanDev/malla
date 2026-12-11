@@ -1193,3 +1193,99 @@ kbd {
   margin-top: 8px;
   font-size: 12px;
 }
+
+/* ---------- Exportar ---------- */
+
+.export-intro {
+  margin: 0 0 4px;
+}
+
+.opt-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.field select {
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--bg);
+  font-size: 13px;
+  min-width: 0;
+}
+
+.opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 0;
+  cursor: pointer;
+}
+
+.opt input {
+  margin: 3px 0 0;
+  accent-color: var(--accent);
+}
+
+.opt > span {
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.opt .muted {
+  font-size: 12px;
+}
+
+.export-go {
+  width: 100%;
+  margin-top: 18px;
+}
+
+.compare {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.compare th,
+.compare td {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+
+.compare th:first-child {
+  text-align: left;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+.compare thead th {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.compare td:last-child {
+  color: var(--good);
+  font-weight: 500;
+}
+
+.export-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
