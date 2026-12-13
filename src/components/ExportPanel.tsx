@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Session } from '../App';
 import { formatBytes, formatCount } from '../lib/format';
-import { DEFAULT_OPTIONS, type OptimizeOptions } from '../lib/optimize';
+import { DEFAULT_OPTIONS, type OptimizeOptions } from '../lib/optimizeOptions';
 import type { ExportResult } from '../viewer/exportGlb';
 import { toast } from './Toaster';
 
@@ -92,7 +92,7 @@ export function ExportPanel({ session, fileName, fileSize, onOpen }: Props) {
           <label className="field">
             <span>Formato</span>
             <select value={opts.textureFormat} onChange={(e) => setOpts({ ...opts, textureFormat: e.target.value as OptimizeOptions['textureFormat'] })}>
-              <option value="jpeg">JPEG (PNG si hay transparencia)</option>
+              <option value="jpeg">JPEG (o PNG si es transparente)</option>
               <option value="webp">WebP</option>
               <option value="mantener">Mantener</option>
             </select>

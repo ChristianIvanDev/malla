@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { baseName, parseObj, parseStl } from './loadModel';
+import { baseName, parseObj, parseStl, requiredExtensions } from './loadModel';
 
 describe('baseName', () => {
   it('resuelve rutas relativas, codificadas y de Windows al nombre del archivo', () => {
@@ -66,5 +66,29 @@ endsolid pieza`;
     [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0].forEach((n, i) => v.setFloat32(84 + i * 4, n, true));
     const [mesh] = meshes(parseStl(buf, 'binario.stl'));
     expect(mesh.geometry.attributes.position.count).toBe(3);
+  });
+});
+
+describe('requiredExtensions', () => {
+  it('lee las extensiones de un glTF de texto', () => {
+    const json = JSON.stringify({ asset: { version: '2.0' }, extensionsUsed: ['KHR_draco_mesh_compression'] });
+    expect(requiredExtensions(new TextEncoder().encode(json).buffer)).toEqual(['KHR_draco_mesh_compression']);
+  });
+
+  it('lee las extensiones del bloque JSON de un GLB', () => {
+    const json = new TextEncoder().encode(JSON.stringify({ asset: { version: '2.0' }, extensionsUsed: ['KHR_texture_basisu'] }) + '  ');
+    const glb = new Uint8Array(20 + json.length);
+    const v = new DataView(glb.buffer);
+    glb.set([0x67, 0x6c, 0x54, 0x46]); // «glTF»
+    v.setUint32(4, 2, true);
+    v.setUint32(8, glb.length, true);
+    v.setUint32(12, json.length, true);
+    v.setUint32(16, 0x4e4f534a, true); // «JSON»
+    glb.set(json, 20);
+    expect(requiredExtensions(glb.buffer)).toEqual(['KHR_texture_basisu']);
+  });
+
+  it('no falla con datos que no son glTF', () => {
+    expect(requiredExtensions(new TextEncoder().encode('basura').buffer)).toEqual([]);
   });
 });

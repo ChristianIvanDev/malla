@@ -1,8 +1,5 @@
 import * as THREE from 'three';
-import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { MTLLoader } from 'three/addons/loaders/MTLLoader.js';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
@@ -36,9 +33,9 @@ export function createManager(files: Map<string, File>): {
   const urls = new Map<string, string>();
   const missing = new Set<string>();
   const manager = new THREE.LoadingManager();
-  const decoders = `${import.meta.env.BASE_URL}decoders/`;
   manager.setURLModifier((url) => {
-    if (/^(blob|data):/.test(url) || url.includes(decoders)) return url;
+    // Solo se buscan entre los archivos soltados las rutas relativas; las absolutas son de la propia app.
+    if (/^(blob|data):|^(https?:)?\/\/|^\//.test(url)) return url;
     const file = byName.get(baseName(url));
     if (!file) {
       missing.add(baseName(url));
@@ -101,23 +98,49 @@ export function parseStl(data: ArrayBuffer, name: string): THREE.Group {
   return group;
 }
 
-let ktx2: KTX2Loader | null = null;
-let draco: DRACOLoader | null = null;
+// Los lectores menos comunes se descargan solo cuando un modelo los necesita.
+let ktx2: import('three/addons/loaders/KTX2Loader.js').KTX2Loader | null = null;
+let draco: import('three/addons/loaders/DRACOLoader.js').DRACOLoader | null = null;
+
+/** ¿El GLB/glTF usa compresión que requiere decodificador? Se mira el JSON de extensiones. */
+export function requiredExtensions(data: ArrayBuffer): string[] {
+  const bytes = new Uint8Array(data);
+  let json = '';
+  if (String.fromCharCode(...bytes.subarray(0, 4)) === 'glTF') {
+    const view = new DataView(data);
+    const len = view.getUint32(12, true);
+    json = new TextDecoder().decode(bytes.subarray(20, 20 + len));
+  } else {
+    json = new TextDecoder().decode(bytes);
+  }
+  try {
+    return (JSON.parse(json).extensionsUsed as string[] | undefined) ?? [];
+  } catch {
+    return [];
+  }
+}
 
 export async function loadModel(model: ModelFiles, renderer?: THREE.WebGLRenderer): Promise<LoadedModel & { missing: string[] }> {
   const { manager, missing, idle, release } = createManager(model.all);
   try {
     let result: LoadedModel;
     if (model.format === 'glb' || model.format === 'gltf') {
+      const data = await model.main.arrayBuffer();
+      const used = requiredExtensions(data);
       const loader = new GLTFLoader(manager);
       loader.setMeshoptDecoder(MeshoptDecoder);
-      draco ??= new DRACOLoader().setDecoderPath(`${import.meta.env.BASE_URL}decoders/draco/`);
-      loader.setDRACOLoader(draco);
-      if (renderer) {
-        ktx2 ??= new KTX2Loader().setTranscoderPath(`${import.meta.env.BASE_URL}decoders/basis/`).detectSupport(renderer);
+      // three.js trae sus decodificadores y Vite los sirve desde el mismo sitio: no se usa ningún CDN.
+      if (used.includes('KHR_draco_mesh_compression')) {
+        const { DRACOLoader } = await import('three/addons/loaders/DRACOLoader.js');
+        draco ??= new DRACOLoader();
+        loader.setDRACOLoader(draco);
+      }
+      if (renderer && used.includes('KHR_texture_basisu')) {
+        const { KTX2Loader } = await import('three/addons/loaders/KTX2Loader.js');
+        ktx2 ??= new KTX2Loader().detectSupport(renderer);
         loader.setKTX2Loader(ktx2);
       }
-      const gltf = await loader.parseAsync(await model.main.arrayBuffer(), '');
+      const gltf = await loader.parseAsync(data, '');
       result = { scene: gltf.scene, animations: gltf.animations };
     } else if (model.format === 'obj') {
       // Si viene su .mtl, se usan sus materiales (y las texturas que menciona).
@@ -129,6 +152,7 @@ export async function loadModel(model: ModelFiles, renderer?: THREE.WebGLRendere
       }
       result = { scene: parseObj(await model.main.text(), materials), animations: [] };
     } else if (model.format === 'fbx') {
+      const { FBXLoader } = await import('three/addons/loaders/FBXLoader.js');
       const group = new FBXLoader(manager).parse(await model.main.arrayBuffer(), '');
       result = { scene: group, animations: group.animations };
     } else {

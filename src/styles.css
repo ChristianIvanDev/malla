@@ -1200,9 +1200,10 @@ kbd {
   margin: 0 0 4px;
 }
 
+/* minmax(0, …): sin él, un texto largo en un <select> ensancha la columna y se sale del panel. */
 .opt-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 8px;
 }
 
@@ -1251,6 +1252,10 @@ kbd {
 .export-go {
   width: 100%;
   margin-top: 18px;
+}
+
+.export-result {
+  margin-top: 22px;
 }
 
 .compare {

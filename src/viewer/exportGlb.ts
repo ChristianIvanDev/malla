@@ -3,7 +3,8 @@ import { ALL_EXTENSIONS, EXTTextureWebP } from '@gltf-transform/extensions';
 import type * as THREE from 'three';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { estimateTextureBytes } from '../lib/analyze';
-import { countDocument, optimizeDocument, qualityFor, targetSize, type Counts, type OptimizeOptions } from '../lib/optimize';
+import { countDocument, optimizeDocument, qualityFor, targetSize } from '../lib/optimize';
+import type { Counts, OptimizeOptions } from '../lib/optimizeOptions';
 
 export interface ExportResult {
   glb: Uint8Array;
