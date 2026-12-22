@@ -1,3 +1,5 @@
+<img src="public/favicon.svg" width="72" height="72" alt="">
+
 # Malla
 
 **Inspector de modelos 3D en el navegador.** Abre un GLB, glTF, OBJ, FBX o STL, descubre qué lo hace pesado y exporta una versión optimizada. Tus archivos no salen de tu equipo.
